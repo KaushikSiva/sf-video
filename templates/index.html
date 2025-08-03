@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Multi-Event Detection</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      padding: 20px;
+      flex-wrap: wrap;
+    }
+    #video-container img {
+      border: 2px solid #ccc;
+      max-width: 640px;
+    }
+    #alerts {
+      max-width: 300px;
+      border: 2px solid #ccc;
+      padding: 15px;
+      background: #f9f9f9;
+    }
+    #alerts h2 {
+      margin-top: 0;
+    }
+    .alert {
+      color: red;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div id="video-container">
+    <img src="/video_feed" alt="Live Video Feed" />
+  </div>
+  <div id="alerts">
+    <h2>Alerts & Counts</h2>
+    <p>Cars detected: <span id="car-count">0</span></p>
+    <p>People detected: <span id="people-count">0</span></p>
+    <p id="accident-alert" class="alert" style="display:none;">ACCIDENT ALERT!</p>
+    <p id="passout-alert" class="alert" style="display:none;">PASS-OUT ALERT!</p>
+    <p id="fire-alert" class="alert" style="display:none;">FIRE ALERT!</p>
+  </div>
+
+  <script>
+    async function fetchAlerts() {
+      const res = await fetch('/alerts');
+      const data = await res.json();
+      document.getElementById('car-count').innerText = data.car_count;
+      document.getElementById('people-count').innerText = data.person_count;
+
+      document.getElementById('accident-alert').style.display = data.accident ? 'block' : 'none';
+      document.getElementById('passout-alert').style.display = data.passout ? 'block' : 'none';
+      document.getElementById('fire-alert').style.display = data.fire ? 'block' : 'none';
+    }
+    setInterval(fetchAlerts, 1000);
+    fetchAlerts();
+  </script>
+</body>
+</html>
